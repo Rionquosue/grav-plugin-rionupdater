@@ -1,7 +1,7 @@
 name: Rion Updater
 slug: rionupdater
 type: plugin
-version: 0.2.0
+version: 0.2.1
 description: Keeps the After Dark and Store Sync plugins, the Wingspread theme and itself up to date from their GitHub releases.
 icon: refresh
 author:
