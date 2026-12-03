@@ -10,6 +10,7 @@ author:
 homepage: https://github.com/Rionquosue/grav-plugin-rionupdater
 keywords: grav, plugin, update, github, releases
 bugs: https://github.com/Rionquosue/grav-plugin-rionupdater/issues
+license: MIT
 
 dependencies:
   - { name: grav, version: '>=2.2.36' }
