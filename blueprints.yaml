@@ -1,0 +1,34 @@
+name: Rion Updater
+slug: rionupdater
+type: plugin
+version: 0.1.0
+description: Keeps the After Dark plugin and the Wingspread theme up to date from their GitHub releases.
+icon: refresh
+author:
+  name: Rionquosue
+  url: https://github.com/Rionquosue
+homepage: https://github.com/Rionquosue/grav-plugin-rionupdater
+keywords: grav, plugin, update, github, releases
+bugs: https://github.com/Rionquosue/grav-plugin-rionupdater/issues
+
+dependencies:
+  - { name: grav, version: '>=2.2.36' }
+
+form:
+  validation: strict
+  fields:
+    enabled:
+      type: toggle
+      label: PLUGIN_ADMIN.PLUGIN_STATUS
+      highlight: 1
+      default: 1
+      options:
+        1: PLUGIN_ADMIN.ENABLED
+        0: PLUGIN_ADMIN.DISABLED
+      validate:
+        type: bool
+    schedule:
+      type: text
+      label: PLUGIN_RIONUPDATER.SCHEDULE
+      help: PLUGIN_RIONUPDATER.SCHEDULE_HELP
+      placeholder: '@daily'

@@ -1,0 +1,6 @@
+en:
+  PLUGIN_RIONUPDATER:
+    INSTALLED: 'Installed version'
+    LATEST: 'Latest release'
+    SCHEDULE: 'Update schedule'
+    SCHEDULE_HELP: 'Cron expression for the automatic update, for example @daily or 0 3 * * *. Leave empty to update only with the Update now button.'

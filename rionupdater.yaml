@@ -1,0 +1,2 @@
+enabled: true
+schedule: '@daily' # cron expression for the automatic update; empty turns it off
