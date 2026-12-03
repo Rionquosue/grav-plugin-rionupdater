@@ -19,6 +19,7 @@ class RionupdaterPlugin extends Plugin
             'onSchedulerInitialized' => ['onSchedulerInitialized', 0],
             'onApiRegisterRoutes' => ['onApiRegisterRoutes', 0],
             'onApiPluginPageInfo' => ['onApiPluginPageInfo', 0],
+            'onApiDashboardWidgets' => ['onApiDashboardWidgets', 0],
         ];
     }
 
@@ -56,7 +57,29 @@ class RionupdaterPlugin extends Plugin
     {
         $routes = $event['routes'];
         $routes->get('/rionupdater/status', [UpdaterController::class, 'status']);
+        $routes->get('/rionupdater/packages', [UpdaterController::class, 'packages']);
         $routes->post('/rionupdater/update', [UpdaterController::class, 'update']);
+    }
+
+    /**
+     * Admin2 dashboard widget listing each package's versions, with an Update now button.
+     * It is drawn by admin-next/widgets/rionupdater.js.
+     */
+    public function onApiDashboardWidgets(Event $event): void
+    {
+        $widgets = $event['widgets'];
+        $widgets[] = [
+            'id' => 'rionupdater.updates',
+            'plugin' => 'rionupdater',
+            'label' => 'Rion Updater',
+            'icon' => 'RefreshCw',
+            'sizes' => ['sm', 'md', 'lg'],
+            'defaultSize' => 'md',
+            'authorize' => 'api.gpm.read',
+            'scriptUrl' => '/gpm/plugins/rionupdater/widget-script',
+            'priority' => 10,
+        ];
+        $event['widgets'] = $widgets;
     }
 
     /**

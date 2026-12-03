@@ -10,11 +10,11 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
 /**
- * API routes behind the Admin2 page: the status form's data and the Update button.
+ * API routes behind the Admin2 Updates page and dashboard widget.
  */
 final class UpdaterController extends AbstractApiController
 {
-    /** GET /rionupdater/status */
+    /** GET /rionupdater/status: the Updates page form's data. */
     public function status(ServerRequestInterface $request): ResponseInterface
     {
         $this->requirePermission($request, 'api.gpm.read');
@@ -26,6 +26,19 @@ final class UpdaterController extends AbstractApiController
         }
 
         return ApiResponse::create($data);
+    }
+
+    /** GET /rionupdater/packages: one row per package, for the dashboard widget. */
+    public function packages(ServerRequestInterface $request): ResponseInterface
+    {
+        $this->requirePermission($request, 'api.gpm.read');
+
+        $rows = [];
+        foreach ((new Updater($this->grav))->status() as $slug => $versions) {
+            $rows[] = ['slug' => $slug] + $versions;
+        }
+
+        return ApiResponse::create($rows);
     }
 
     /** POST /rionupdater/update */

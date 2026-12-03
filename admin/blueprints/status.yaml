@@ -24,3 +24,15 @@ form:
           type: text
           label: PLUGIN_RIONUPDATER.LATEST
           readonly: true
+    rionupdater:
+      type: section
+      title: Rion Updater
+      fields:
+        rionupdater_installed:
+          type: text
+          label: PLUGIN_RIONUPDATER.INSTALLED
+          readonly: true
+        rionupdater_latest:
+          type: text
+          label: PLUGIN_RIONUPDATER.LATEST
+          readonly: true

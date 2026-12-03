@@ -18,10 +18,14 @@ use Throwable;
  */
 final class Updater
 {
-    /** Packages kept up to date, with the GitHub repository their releases are published in. */
+    /**
+     * Packages kept up to date, with the GitHub repository their releases are published in.
+     * This plugin comes last, so it replaces its own files only after the others are done.
+     */
     public const array PACKAGES = [
-        'afterdark' => ['type' => 'plugin', 'repository' => 'Rionquosue/grav-plugin-afterdark'],
-        'wingspread' => ['type' => 'theme', 'repository' => 'Rionquosue/grav-theme-wingspread'],
+        'afterdark' => ['name' => 'After Dark', 'type' => 'plugin', 'repository' => 'Rionquosue/grav-plugin-afterdark'],
+        'wingspread' => ['name' => 'Wingspread', 'type' => 'theme', 'repository' => 'Rionquosue/grav-theme-wingspread'],
+        'rionupdater' => ['name' => 'Rion Updater', 'type' => 'plugin', 'repository' => 'Rionquosue/grav-plugin-rionupdater'],
     ];
 
     private const string LATEST_RELEASE = 'https://api.github.com/repos/%s/releases/latest';
@@ -36,22 +40,26 @@ final class Updater
     /**
      * Installed and latest version of every package.
      *
-     * @return array<string, array{installed: string, latest: string}>
+     * @return array<string, array{name: string, installed: string, latest: string, update: bool}>
      */
     public function status(): array
     {
         $status = [];
         foreach (self::PACKAGES as $slug => $package) {
             $installed = $this->installedVersion($slug, $package['type']);
+            $update = false;
             try {
                 $latest = $this->latestRelease($package['repository'])['version'];
+                $update = $installed !== null && version_compare($latest, $installed, '>');
             } catch (Throwable $e) {
                 $latest = 'Unavailable: ' . $e->getMessage();
             }
 
             $status[$slug] = [
+                'name' => $package['name'],
                 'installed' => $installed ?? 'Not installed',
                 'latest' => $latest,
+                'update' => $update,
             ];
         }
 
