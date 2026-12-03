@@ -1,6 +1,6 @@
 # Rion Updater
 
-Keeps the [After Dark](https://github.com/Rionquosue/grav-plugin-afterdark) plugin, the [Wingspread](https://github.com/Rionquosue/grav-theme-wingspread) theme and itself up to date from their GitHub releases.
+Keeps the [After Dark](https://github.com/Rionquosue/grav-plugin-afterdark) and [Store Sync](https://github.com/Rionquosue/grav-plugin-storesync) plugins, the [Wingspread](https://github.com/Rionquosue/grav-theme-wingspread) theme and itself up to date from their GitHub releases.
 
 Grav's built-in updater only reads the official getgrav.org repository and has no setting for adding others. This plugin checks GitHub instead and installs updates with Grav's own installer. It doesn't change Grav's GPM settings.
 
@@ -19,7 +19,7 @@ For each package that is installed:
 3. If the release is newer, downloads the first `.zip` attached to the release, or GitHub's source archive when none is attached.
 4. Installs it over the existing folder with Grav's installer, then clears the cache.
 
-Packages that aren't installed are skipped. Rion Updater updates itself last, after the other two.
+Packages that aren't installed are skipped. Rion Updater updates itself last, after the others.
 
 # Running an update
 

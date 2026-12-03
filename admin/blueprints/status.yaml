@@ -24,6 +24,18 @@ form:
           type: text
           label: PLUGIN_RIONUPDATER.LATEST
           readonly: true
+    storesync:
+      type: section
+      title: Store Sync
+      fields:
+        storesync_installed:
+          type: text
+          label: PLUGIN_RIONUPDATER.INSTALLED
+          readonly: true
+        storesync_latest:
+          type: text
+          label: PLUGIN_RIONUPDATER.LATEST
+          readonly: true
     rionupdater:
       type: section
       title: Rion Updater

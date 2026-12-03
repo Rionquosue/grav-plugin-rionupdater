@@ -25,6 +25,7 @@ final class Updater
     public const array PACKAGES = [
         'afterdark' => ['name' => 'After Dark', 'type' => 'plugin', 'repository' => 'Rionquosue/grav-plugin-afterdark'],
         'wingspread' => ['name' => 'Wingspread', 'type' => 'theme', 'repository' => 'Rionquosue/grav-theme-wingspread'],
+        'storesync' => ['name' => 'Store Sync', 'type' => 'plugin', 'repository' => 'Rionquosue/grav-plugin-storesync'],
         'rionupdater' => ['name' => 'Rion Updater', 'type' => 'plugin', 'repository' => 'Rionquosue/grav-plugin-rionupdater'],
     ];
 
