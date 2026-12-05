@@ -26,6 +26,7 @@ final class Updater
         'afterdark' => ['name' => 'After Dark', 'type' => 'plugin', 'repository' => 'Rionquosue/grav-plugin-afterdark'],
         'wingspread' => ['name' => 'Wingspread', 'type' => 'theme', 'repository' => 'Rionquosue/grav-theme-wingspread'],
         'storesync' => ['name' => 'Store Sync', 'type' => 'plugin', 'repository' => 'Rionquosue/grav-plugin-storesync'],
+        'constellationbg' => ['name' => 'Constellation Background', 'type' => 'plugin', 'repository' => 'Rionquosue/grav-plugin-constellationbg'],
         'rionupdater' => ['name' => 'Rion Updater', 'type' => 'plugin', 'repository' => 'Rionquosue/grav-plugin-rionupdater'],
     ];
 

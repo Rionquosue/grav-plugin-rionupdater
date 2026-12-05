@@ -36,6 +36,18 @@ form:
           type: text
           label: PLUGIN_RIONUPDATER.LATEST
           readonly: true
+    constellationbg:
+      type: section
+      title: Constellation Background
+      fields:
+        constellationbg_installed:
+          type: text
+          label: PLUGIN_RIONUPDATER.INSTALLED
+          readonly: true
+        constellationbg_latest:
+          type: text
+          label: PLUGIN_RIONUPDATER.LATEST
+          readonly: true
     rionupdater:
       type: section
       title: Rion Updater
