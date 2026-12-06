@@ -32,6 +32,12 @@ final class Updater
 
     private const string LATEST_RELEASE = 'https://api.github.com/repos/%s/releases/latest';
 
+    /** The release page github.com redirects to the latest release's tag, outside the API's rate limit. */
+    private const string LATEST_PAGE = 'https://github.com/%s/releases/latest';
+
+    /** A release's zip, as the release workflows name it: <repository name>-<tag>.zip. */
+    private const string RELEASE_ZIP = 'https://github.com/%s/releases/download/%s/%s-%s.zip';
+
     /** Hosts a release download may start from (GitHub then redirects to its file storage). */
     private const array DOWNLOAD_HOSTS = ['github.com', 'api.github.com'];
 
@@ -197,15 +203,44 @@ final class Updater
     }
 
     /**
+     * The latest release's version and download. Read from github.com's releases/latest redirect and
+     * the release's zip (named <repository>-<tag>.zip), which GitHub's API rate limit (60 requests an
+     * hour for a server) doesn't cover; the API is asked only if that fails.
+     *
      * @return array{version: string, download: string}
      */
     private function latestRelease(string $repository): array
     {
-        $release = json_decode(
-            Response::get(sprintf(self::LATEST_RELEASE, $repository)),
-            true,
-            flags: JSON_THROW_ON_ERROR
-        );
+        try {
+            $response = Response::request('HEAD', sprintf(self::LATEST_PAGE, $repository), ['max_redirects' => 0]);
+            $location = (string) ($response->getHeaders(false)['location'][0] ?? '');
+            if (preg_match('#/releases/tag/([^/?\#]+)$#', $location, $m)) {
+                $tag = rawurldecode($m[1]);
+                $download = sprintf(self::RELEASE_ZIP, $repository, rawurlencode($tag), basename($repository), rawurlencode($tag));
+                // An existing asset redirects to GitHub's file storage; a missing one is a 404.
+                $status = Response::request('HEAD', $download, ['max_redirects' => 0])->getStatusCode();
+                if ($status === 302) {
+                    return ['version' => ltrim($tag, 'vV'), 'download' => $download];
+                }
+            }
+        } catch (\Throwable) {
+            // Fall back to the API below.
+        }
+
+        return $this->latestReleaseFromApi($repository);
+    }
+
+    /**
+     * @return array{version: string, download: string}
+     */
+    private function latestReleaseFromApi(string $repository): array
+    {
+        $response = Response::request('GET', sprintf(self::LATEST_RELEASE, $repository));
+        $status = $response->getStatusCode();
+        if ($status === 403 || $status === 429) {
+            throw new RuntimeException("GitHub's API limit for this server is used up; try again in an hour");
+        }
+        $release = json_decode($response->getContent(), true, flags: JSON_THROW_ON_ERROR);
 
         $tag = (string) ($release['tag_name'] ?? '');
         if ($tag === '') {

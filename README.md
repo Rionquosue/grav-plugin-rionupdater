@@ -14,9 +14,9 @@ Grav's built-in updater only reads the official getgrav.org repository and has n
 
 For each package that is installed:
 
-1. Reads the latest published release from `https://api.github.com/repos/<owner>/<repo>/releases/latest`. Drafts and pre-releases are ignored.
+1. Reads the latest published release's tag from where `https://github.com/<owner>/<repo>/releases/latest` redirects. Drafts and pre-releases are ignored. This isn't part of GitHub's API, so its limit of 60 requests an hour for a server doesn't apply. If the redirect fails, or the release has no zip named `<repo>-<tag>.zip`, the release is read from `https://api.github.com/repos/<owner>/<repo>/releases/latest` instead.
 2. Compares the release tag (a leading `v` is dropped) with the `version` in the installed `blueprints.yaml`.
-3. If the release is newer, downloads the first `.zip` attached to the release, or GitHub's source archive when none is attached.
+3. If the release is newer, downloads its zip: `<repo>-<tag>.zip`, else (read from the API) the first `.zip` attached to the release, or GitHub's source archive when none is attached.
 4. Installs it over the existing folder with Grav's installer, then clears the cache.
 
 Packages that aren't installed are skipped by the update; Admin2 offers an **Install** button for them instead. Rion Updater updates itself last, after the others.
@@ -39,4 +39,4 @@ schedule: '@daily' # cron expression for the automatic update; empty turns it of
 
 # Publishing a release
 
-Tag the version from `blueprints.yaml` (for example `v0.2.0`) and publish a GitHub release for it. Attaching a zip of the package is optional. The zip can hold the package files at its top level or inside a single folder.
+Tag the version from `blueprints.yaml` (for example `v0.2.0`) and publish a GitHub release for it. Attach the package as `<repo>-<tag>.zip` (for example `grav-plugin-afterdark-v0.2.0.zip`, as the release workflows do) so the updater doesn't need GitHub's API; otherwise attaching a zip is optional. The zip can hold the package files at its top level or inside a single folder.
