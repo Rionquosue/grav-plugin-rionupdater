@@ -19,13 +19,15 @@ For each package that is installed:
 3. If the release is newer, downloads the first `.zip` attached to the release, or GitHub's source archive when none is attached.
 4. Installs it over the existing folder with Grav's installer, then clears the cache.
 
-Packages that aren't installed are skipped. Rion Updater updates itself last, after the others.
+Packages that aren't installed are skipped by the update; Admin2 offers an **Install** button for them instead. Rion Updater updates itself last, after the others.
+
+Each check of the latest releases is saved to `user/data/rionupdater/releases.json`. The Updates page and dashboard widget show the saved check, so opening them doesn't ask GitHub again; their refresh button does. An update (scheduled or from **Update now**) always checks first.
 
 # Running an update
 
 * **Automatically:** the Grav scheduler runs the `rionupdater` job on the `schedule` setting (default `@daily`). The result is written to `logs/rionupdater.out`. The scheduler must be set up for this to run (`bin/grav scheduler -i`).
-* **From Admin2:** Plugins → Rion Updater → Open Updates shows the installed version and latest release of each package. **Update now** runs the update and reports the result. It needs the `api.gpm.write` permission.
-* **From the Admin2 dashboard:** the **Rion Updater** widget lists each package's installed version, marks the ones with an update available, and has an **Update now** button. It is on the dashboard by default; it can be moved, resized or hidden in the dashboard's customize mode. It needs the `api.gpm.read` permission to show, and `api.gpm.write` to update.
+* **From Admin2:** Plugins → Rion Updater → Open Updates lists each package's installed version and latest release, from the last check (with when it was made). The refresh button to the left of **Update now** checks GitHub again. **Update now** runs the update and reports the result; it is greyed out when the last check found no updates. A package that isn't installed shows an **Install** button, which installs its latest release. Update now and Install need the `api.gpm.write` permission.
+* **From the Admin2 dashboard:** the **Rion Updater** widget shows the same list and buttons. It is on the dashboard by default; it can be moved, resized or hidden in the dashboard's customize mode. It needs the `api.gpm.read` permission to show, and `api.gpm.write` to update or install.
 * **From the command line:** `bin/grav scheduler -r rionupdater`.
 
 # Configuration

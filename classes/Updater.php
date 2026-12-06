@@ -39,37 +39,60 @@ final class Updater
     {
     }
 
+    /** Where the last check of each package's latest release is kept. */
+    private const string CHECK_FILE = 'user-data://rionupdater/releases.json';
+
     /**
-     * Installed and latest version of every package.
+     * Installed version and latest release of every package, with whether it can be updated. The
+     * latest releases come from the last check, made now when $check is true or none was kept.
      *
-     * @return array<string, array{name: string, installed: string, latest: string, update: bool}>
+     * @return array{checked: ?int, packages: list<array{slug: string, name: string, installed: ?string, latest: ?string, error: ?string, update: bool}>}
      */
-    public function status(): array
+    public function status(bool $check = false): array
     {
-        $status = [];
+        $kept = $check ? null : $this->keptCheck();
+        $kept ??= $this->check();
+
+        $packages = [];
         foreach (self::PACKAGES as $slug => $package) {
             $installed = $this->installedVersion($slug, $package['type']);
-            $update = false;
-            try {
-                $latest = $this->latestRelease($package['repository'])['version'];
-                $update = $installed !== null && version_compare($latest, $installed, '>');
-            } catch (Throwable $e) {
-                $latest = 'Unavailable: ' . $e->getMessage();
-            }
-
-            $status[$slug] = [
+            $release = $kept['releases'][$slug] ?? [];
+            $latest = isset($release['version']) ? (string) $release['version'] : null;
+            $packages[] = [
+                'slug' => $slug,
                 'name' => $package['name'],
-                'installed' => $installed ?? 'Not installed',
+                'installed' => $installed,
                 'latest' => $latest,
-                'update' => $update,
+                'error' => isset($release['error']) ? (string) $release['error'] : null,
+                'update' => $installed !== null && $latest !== null && version_compare($latest, $installed, '>'),
             ];
         }
 
-        return $status;
+        return ['checked' => $kept['checked'] ?? null, 'packages' => $packages];
     }
 
     /**
-     * Installs the latest release of every installed package that is out of date.
+     * Asks GitHub for the latest release of every package and keeps the answers.
+     *
+     * @return array{checked: int, releases: array<string, array{version?: string, download?: string, error?: string}>}
+     */
+    public function check(): array
+    {
+        $releases = [];
+        foreach (self::PACKAGES as $slug => $package) {
+            try {
+                $releases[$slug] = $this->latestRelease($package['repository']);
+            } catch (Throwable $e) {
+                $releases[$slug] = ['error' => $e->getMessage()];
+            }
+        }
+
+        return $this->keep($releases);
+    }
+
+    /**
+     * Installs the latest release of every installed package that is out of date, checking GitHub
+     * first. Packages that aren't installed are left alone (see install()).
      *
      * @return list<string> One line per package saying what happened.
      */
@@ -77,6 +100,7 @@ final class Updater
     {
         $lines = [];
         $updated = false;
+        $releases = $this->check()['releases'];
 
         foreach (self::PACKAGES as $slug => $package) {
             try {
@@ -86,13 +110,16 @@ final class Updater
                     continue;
                 }
 
-                $release = $this->latestRelease($package['repository']);
+                $release = $releases[$slug];
+                if (isset($release['error'])) {
+                    throw new RuntimeException($release['error']);
+                }
                 if (!version_compare($release['version'], $installed, '>')) {
                     $lines[] = "{$slug}: {$installed} is up to date";
                     continue;
                 }
 
-                $this->install($slug, $package['type'], $release['download']);
+                $this->installRelease($slug, $package['type'], $release['download'], true);
                 $lines[] = "{$slug}: updated {$installed} to {$release['version']}";
                 $updated = true;
             } catch (Throwable $e) {
@@ -106,6 +133,55 @@ final class Updater
         }
 
         return $lines;
+    }
+
+    /**
+     * Installs the latest release of one package that isn't installed yet.
+     *
+     * @return string What happened.
+     */
+    public function install(string $slug): string
+    {
+        $package = self::PACKAGES[$slug] ?? null;
+        if ($package === null) {
+            throw new RuntimeException("{$slug} is not a package this updater looks after");
+        }
+        $installed = $this->installedVersion($slug, $package['type']);
+        if ($installed !== null) {
+            return "{$slug}: {$installed} is already installed";
+        }
+
+        $release = $this->latestRelease($package['repository']);
+        $this->installRelease($slug, $package['type'], $release['download'], false);
+        Cache::clearCache('standard');
+
+        return "{$package['name']} {$release['version']} installed";
+    }
+
+    /** @return array{checked: int, releases: array<string, array<string, string>>}|null */
+    private function keptCheck(): ?array
+    {
+        $file = $this->grav['locator']->findResource(self::CHECK_FILE, true);
+        if (!$file || !is_file($file)) {
+            return null;
+        }
+        $kept = json_decode((string) file_get_contents($file), true);
+
+        return \is_array($kept) && isset($kept['checked'], $kept['releases']) ? $kept : null;
+    }
+
+    /**
+     * @param array<string, array<string, string>> $releases
+     * @return array{checked: int, releases: array<string, array<string, string>>}
+     */
+    private function keep(array $releases): array
+    {
+        $kept = ['checked' => time(), 'releases' => $releases];
+        $file = $this->grav['locator']->findResource(self::CHECK_FILE, true, true);
+        Folder::create(\dirname($file));
+        file_put_contents($file, json_encode($kept, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+
+        return $kept;
     }
 
     private function installedVersion(string $slug, string $type): ?string
@@ -153,10 +229,12 @@ final class Updater
         return ['version' => ltrim($tag, 'vV'), 'download' => $download];
     }
 
-    private function install(string $slug, string $type, string $download): void
+    private function installRelease(string $slug, string $type, string $download, bool $isUpdate): void
     {
         $locator = $this->grav['locator'];
-        $installPath = $locator->findResource("{$type}s://{$slug}", false);
+        $installPath = $isUpdate
+            ? $locator->findResource("{$type}s://{$slug}", false)
+            : $locator->findResource("{$type}s://", false) . "/{$slug}";
         $tmp = $locator->findResource('tmp://', true, true) . '/rionupdater-' . uniqid('', false);
 
         try {
@@ -167,7 +245,7 @@ final class Updater
             $installed = Installer::install($zip, GRAV_ROOT, [
                 'install_path' => $installPath,
                 'theme' => $type === 'theme',
-                'is_update' => true,
+                'is_update' => $isUpdate,
             ]);
 
             if (!$installed) {

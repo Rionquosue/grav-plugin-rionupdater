@@ -56,13 +56,13 @@ class RionupdaterPlugin extends Plugin
     public function onApiRegisterRoutes(Event $event): void
     {
         $routes = $event['routes'];
-        $routes->get('/rionupdater/status', [UpdaterController::class, 'status']);
         $routes->get('/rionupdater/packages', [UpdaterController::class, 'packages']);
         $routes->post('/rionupdater/update', [UpdaterController::class, 'update']);
+        $routes->post('/rionupdater/install', [UpdaterController::class, 'install']);
     }
 
     /**
-     * Admin2 dashboard widget listing each package's versions, with an Update now button.
+     * Admin2 dashboard widget listing each package's versions, with Check, Update now and Install buttons.
      * It is drawn by admin-next/widgets/rionupdater.js.
      */
     public function onApiDashboardWidgets(Event $event): void
@@ -83,7 +83,8 @@ class RionupdaterPlugin extends Plugin
     }
 
     /**
-     * Admin2 page showing installed and latest versions, with an Update now button.
+     * Admin2 Updates page: the dashboard widget's component at full width
+     * (admin-next/pages/rionupdater.js).
      */
     public function onApiPluginPageInfo(Event $event): void
     {
@@ -96,17 +97,7 @@ class RionupdaterPlugin extends Plugin
             'plugin' => 'rionupdater',
             'title' => 'Updates',
             'icon' => 'fa-rotate',
-            'page_type' => 'blueprint',
-            'blueprint' => 'status',
-            'data_endpoint' => '/rionupdater/status',
-            'actions' => [
-                [
-                    'id' => 'update',
-                    'label' => 'Update now',
-                    'icon' => 'fa-download',
-                    'endpoint' => '/rionupdater/update',
-                ],
-            ],
+            'page_type' => 'component',
         ];
     }
 }
