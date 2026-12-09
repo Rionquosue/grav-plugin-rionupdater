@@ -27,6 +27,7 @@ final class Updater
         'wingspread' => ['name' => 'Wingspread', 'type' => 'theme', 'repository' => 'Rionquosue/grav-theme-wingspread'],
         'storesync' => ['name' => 'Store Sync', 'type' => 'plugin', 'repository' => 'Rionquosue/grav-plugin-storesync'],
         'constellationbg' => ['name' => 'Constellation Background', 'type' => 'plugin', 'repository' => 'Rionquosue/grav-plugin-constellationbg'],
+        'mediamanager' => ['name' => 'Media Manager', 'type' => 'plugin', 'repository' => 'Rionquosue/grav-plugin-mediamanager'],
         'rionupdater' => ['name' => 'Rion Updater', 'type' => 'plugin', 'repository' => 'Rionquosue/grav-plugin-rionupdater'],
     ];
 
